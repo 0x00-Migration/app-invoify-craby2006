@@ -15,10 +15,10 @@ Ship the four mandatory Invoify functions for Star Hunter 2026, tier C, prioriti
 ## Milestones
 - [x] M0 — investigated source, license, official rules, stable SDK and platform limits; existing doctor/GPU test passed.
 - [x] M1 — implemented static migration; dependencies locked; Linux config/build and TypeScript checks passed. Meaningful commit/push and clean-checkout check are the release steps below.
-- [x] M2 — five unit tests passed; two real-runtime UI tests passed (27 assertions). Core test completes two rounds using saved first-round data, compares invoice and JSON fields, checks downloaded PDF signatures, and records zero console errors / failed requests. PDF generation measured 1.25–2.2 seconds on this host. Empty input gives focused, linked validation feedback; 375px dark and 812px landscape were checked.
+- [x] M2 — five unit tests passed; two real-runtime UI tests passed; the enriched two-round case passed 29 assertions, and empty-input/mobile checks also passed. Core test completes two rounds using saved first-round data, compares invoice and JSON fields, checks downloaded PDF signatures, and records zero console errors / failed requests. PDF generation measured 1.25–2.2 seconds on this host. Empty input gives focused, linked validation feedback; 375px dark and 812px landscape were checked.
 - [x] M2 persistence — independent runtime processes fully exited between launches; invoice data, theme setting and rendered theme matched exactly. Reproducible command: `bun run test:relaunch`; evidence: `.acde/relaunch-check/result.json`. Reload alone was not counted.
 - [x] M3 implementation — five Actions reuse real validation/storage/export logic; successful calls and missing/duplicate-ID errors tested. Chinese README follows the public template; upstream/font/dependency licenses retained. No separate new-business-feature bonus claimed; existing upstream features are not relabeled as new. React/UX review fixed button ref forwarding, dialog nesting, input bounds and error-summary focus.
-- [ ] M3 release — clean checkout + frozen install + typecheck + Linux check/build; push tested main; inspect actual CI result.
+- [x] M3 release — clean source checkout, frozen install, typecheck and Linux check/build passed. First meaningful main push: `e86d9d8`. Final application commit `b233aaa` also passed clean-checkout validation. CI was inspected and its actual FAIL is documented below; official workflow was not changed.
 - [ ] M4 — BLOCKED for local target-OS prevalidation: one read-only `acdev vm status` found no image and no running guest. No download attempted. Formal acceptance remains UNVERIFIED; public rules reserve the formal environment for judging and rebuild the final main commit.
 
 ## Evidence and acceptance scope (2026-12-04)
@@ -28,7 +28,7 @@ Ship the four mandatory Invoify functions for Star Hunter 2026, tier C, prioriti
 | Live preview | PASS | UNVERIFIED |
 | Genuine readable PDF download | PASS; independent Poppler parse/render and visual Chinese/Unicode/amount check | UNVERIFIED |
 | Saved-list loading and JSON export | PASS, both rounds | UNVERIFIED |
-| Excellent A: clean install | Clean source checkout pending below | UNVERIFIED |
+| Excellent A: clean install | PASS for isolated source checkout/build; target OS installation not claimed | UNVERIFIED |
 | Excellent B: full exit/relaunch persistence | PASS, invoice + theme | UNVERIFIED |
 | Excellent C: two consecutive core rounds | PASS, zero uncaught/front-end console errors | UNVERIFIED |
 | Excellent D: truthful README | Reviewed against implementation and explicit limitations | UNVERIFIED by judges |
@@ -41,4 +41,9 @@ PDF is raster-based; long invoices can split rows and do not repeat table header
 A user-requested reboot pause preserved all work on 2026-12-04; the user subsequently resumed. No rollback or first-push placeholder commit was used. Earlier failed runs exposed iframe cloning, upstream HTML/ref warnings and summary-focus issues; fixes were verified in subsequent runs. Keep edits in native adapters or canonical patches, not `.invoify-src/`; `bun run prepare:source` regenerates upstream-derived files.
 
 ## Release record
-Clean checkout and remote CI verification in progress. Official workflow remains unchanged. No promise of excellent grade, contest score or completion prize is made: these require external judging and competitive award rules.
+- Final application code: `b233aaa07ed5ce7a6e4d48065de76686f1251e8a`. Clean checkout had no materialized source directories or node_modules; `bun install --frozen-lockfile`, automatic patch replay, typecheck, Linux check and build all passed; working tree stayed clean. Generated static assets are approximately 8.3 MB.
+- Cold-start Actions were delayed until the editor mounts; a complete exit/relaunch test now immediately loads a saved invoice through its Action and verifies the visible sender field. PASS. Both saved-data rounds also preserved non-empty logo and signature fields; the final PDF signature text was visually checked.
+- First main push: `e86d9d8e3d834d66d4540ed6262a7489a8d80ec4`, confirmed remote. [Official CI run](https://github.com/0x00-Migration/app-invoify-craby2006/actions/runs/47168334040): FAIL at `acdev check --platform linux`; build never ran. The unchanged workflow uses CLI 0.1.3, whose checker rejects `acde:actions` as an unknown system module. Its version diagnostic also reports missing `libgstvideo-1.0.so.0`; that is not the immediate failing check. This is explicitly not a CI PASS. Stable 1.2.3 checks/builds pass, as required for the target; no import obfuscation, fake service, workflow edit or safety-check bypass was introduced to hide the old-tool mismatch.
+- This final documentation commit contains the same application code as the validated application commit. The final main commit's CI result is reported separately at handoff, avoiding a self-referential documentation commit loop.
+- M4 remains BLOCKED for lack of an existing VM image, and all formal acceptance remains UNVERIFIED. No further no-increment environment investigation is planned. No promise of excellent grade, contest score or completion prize is made; external judging and competitive award rules apply.
+- Actual extra fees: CNY 0. No task runtime or background service is intentionally left running.
