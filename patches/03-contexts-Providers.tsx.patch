@@ -1,0 +1,37 @@
+--- a/contexts/Providers.tsx
++++ b/contexts/Providers.tsx
+@@ -15,7 +15,7 @@
+ import { DirectionProvider } from "@radix-ui/react-direction";
+ 
+ // Next Intl
+-import { useLocale } from "next-intl";
++import { useLocale } from "use-intl";
+ 
+ // Context
+ import { ThemeProvider } from "@/contexts/ThemeProvider";
+@@ -54,6 +54,8 @@
+     details?: { invoiceDate?: unknown; dueDate?: unknown };
+   }>(LOCAL_STORAGE_INVOICE_DRAFT_KEY);
+   if (!parsed) return null;
++  const draft=parsed as any;
++  if(!draft.sender || !draft.receiver || !draft.details || !Array.isArray(draft.details.items))throw new Error('Saved draft is invalid. Original storage was preserved.');
+ 
+   // revive dates
+   if (parsed.details) {
+@@ -89,6 +91,7 @@
+      * shouting at them mid-typing.
+      */
+     mode: "onTouched",
++    shouldFocusError: false,
+   });
+ 
+   // Hydrate once on mount
+@@ -98,7 +101,7 @@
+       if (active && draft) {
+         form.reset(draft, { keepDefaultValues: false });
+       }
+-    });
++    }).catch(error=>window.dispatchEvent(new CustomEvent("invoify:error",{detail:error.message})));
+     return () => {
+       active = false;
+     };

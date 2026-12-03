@@ -1,2 +1,15 @@
 node_modules/
 .acde/
+
+.invoify-src/
+# Earlier materialized development copies; canonical source is upstream + patches.
+/components/
+/contexts/
+/hooks/
+/lib/
+/i18n/
+/public/
+/types.ts
+/services/
+/app/components/
+/app/globals.css

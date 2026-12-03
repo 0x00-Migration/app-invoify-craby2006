@@ -1,0 +1,37 @@
+--- a/app/components/reusables/BaseButton.tsx
++++ b/app/components/reusables/BaseButton.tsx
+@@ -25,7 +25,7 @@
+     children?: React.ReactNode;
+ } & ButtonProps;
+ 
+-const BaseButton = ({
++const BaseButton = React.forwardRef<HTMLButtonElement, BaseButtonProps>(({
+     tooltipLabel,
+     type = "button",
+     loading,
+@@ -34,7 +34,7 @@
+     className,
+     disabled,
+     ...props
+-}: BaseButtonProps) => {
++}, ref) => {
+     /*
+      * `className` is merged rather than spread over the base classes — with a
+      * plain `{...props}` spread a caller-supplied className replaced
+@@ -42,6 +42,7 @@
+      */
+     const button = (
+         <Button
++            ref={ref}
+             type={type}
+             className={cn("flex items-center gap-2", className)}
+             disabled={disabled || loading}
+@@ -70,6 +71,7 @@
+             </Tooltip>
+         </TooltipProvider>
+     );
+-};
++});
++BaseButton.displayName = "BaseButton";
+ 
+ export default BaseButton;

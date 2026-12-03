@@ -1,0 +1,39 @@
+--- a/app/components/invoice/InvoiceMain.tsx
++++ b/app/components/invoice/InvoiceMain.tsx
+@@ -1,4 +1,8 @@
+ "use client";
++
++import {useState,useEffect,useRef} from "react";
++import {useWizard} from "@/contexts/WizardContext";
++import {stepIdForField} from "@/lib/wizardSteps";
+ 
+ // RHF
+ import { useFormContext } from "react-hook-form";
+@@ -30,10 +34,26 @@
+     const { onFormSubmit } = useInvoiceContext();
+ 
+     const { formValidationError } = useToasts();
++    const {goToStep}=useWizard();
++    const [issues,setIssues]=useState<{path:string;message:string}[]>([]);
++    const summary=useRef<HTMLDivElement>(null);
++    useEffect(()=>{if(issues.length)summary.current?.focus();},[issues]);
++    const invalid=(errors:unknown)=>{
++      const collected:{path:string;message:string}[]=[];
++      const visit=(value:unknown,path:string)=>{
++        if(!value||typeof value!=='object')return;
++        const error=value as Record<string,unknown>;
++        if(typeof error.message==='string'){collected.push({path,message:error.message});return;}
++        for(const [key,child] of Object.entries(error))if(key!=='ref')visit(child,path?`${path}.${key}`:key);
++      };
++      visit(errors,'');setIssues(collected);formValidationError();
++    };
++
+ 
+     return (
+         <Form {...formContext}>
+-            <form onSubmit={handleSubmit(onFormSubmit, formValidationError)}>
++            <form onSubmit={handleSubmit(values=>{setIssues([]);onFormSubmit(values);}, invalid)}>
++                {issues.length>0 && <div ref={summary} role="alert" tabIndex={-1} className="p-4 border border-destructive rounded-lg" aria-label="Invoice validation errors"><h2>Complete the required invoice fields</h2><ul>{issues.map(issue=><li key={issue.path}><button type="button" className="underline text-left" onClick={()=>{goToStep(stepIdForField(issue.path));requestAnimationFrame(()=>formContext.setFocus(issue.path as never));}}>{issue.path}: {issue.message}</button></li>)}</ul></div>}
+                 {/*
+                  * Mobile-first single column; two columns only at xl, where
+                  * there is room for the form and the live preview side by side.

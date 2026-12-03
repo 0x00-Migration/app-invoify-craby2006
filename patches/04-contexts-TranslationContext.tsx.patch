@@ -1,0 +1,11 @@
+--- a/contexts/TranslationContext.tsx
++++ b/contexts/TranslationContext.tsx
+@@ -1,7 +1,7 @@
+ import React, { createContext, useContext } from "react";
+ 
+ // Next Intl
+-import { useTranslations } from "next-intl";
++import { useTranslations } from "use-intl";
+ 
+ const defaultTranslationContext = {
+     _t: (key: string) => "",

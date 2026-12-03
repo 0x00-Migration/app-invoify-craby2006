@@ -1,0 +1,11 @@
+--- a/app/components/invoice/form/TemplateGallery.tsx
++++ b/app/components/invoice/form/TemplateGallery.tsx
+@@ -11,7 +11,7 @@
+ } from "react";
+ 
+ // Next Intl
+-import { useLocale } from "next-intl";
++import { useLocale } from "use-intl";
+ 
+ // RHF
+ import { useFormContext, useWatch } from "react-hook-form";

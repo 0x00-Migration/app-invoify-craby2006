@@ -1,0 +1,56 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ],
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "paths": {
+      "@/*": [
+        "./.invoify-src/*"
+      ],
+      "next/navigation": [
+        "./src/platform/navigation.ts"
+      ],
+      "next/link": [
+        "./src/platform/Link.tsx"
+      ],
+      "next/image": [
+        "./src/platform/Image.tsx"
+      ],
+      "next/dynamic": [
+        "./src/platform/dynamic.tsx"
+      ],
+      "@/src/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    ".invoify-src/app/components",
+    ".invoify-src/components",
+    ".invoify-src/contexts",
+    ".invoify-src/hooks",
+    ".invoify-src/lib/*.ts",
+    ".invoify-src/i18n/messages.ts",
+    ".invoify-src/i18n/navigation.ts",
+    ".invoify-src/types.ts"
+  ],
+  "exclude": [
+    ".invoify-src/lib/server",
+    ".invoify-src/lib/fonts.ts",
+    ".invoify-src/lib/pdfStyles.generated.ts",
+    ".invoify-src/app/components/templates/email"
+  ]
+}

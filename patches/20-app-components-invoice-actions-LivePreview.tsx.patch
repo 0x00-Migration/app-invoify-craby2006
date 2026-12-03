@@ -1,0 +1,11 @@
+--- a/app/components/invoice/actions/LivePreview.tsx
++++ b/app/components/invoice/actions/LivePreview.tsx
+@@ -3,7 +3,7 @@
+ import { memo, useCallback, useEffect, useMemo, useState } from "react";
+ 
+ // Next Intl
+-import { useLocale, useMessages } from "next-intl";
++import { useLocale, useMessages } from "use-intl";
+ 
+ // RHF
+ import { useFormContext } from "react-hook-form";

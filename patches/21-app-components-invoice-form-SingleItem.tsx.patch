@@ -1,0 +1,18 @@
+--- a/app/components/invoice/form/SingleItem.tsx
++++ b/app/components/invoice/form/SingleItem.tsx
+@@ -1,5 +1,6 @@
+ "use client";
+ 
++import {roundMoney} from "@/src/platform/amounts";
+ import { useEffect } from "react";
+ 
+ // RHF
+@@ -81,7 +82,7 @@
+     useEffect(() => {
+         // Calculate total when rate or quantity changes
+         if (rate != undefined && quantity != undefined) {
+-            const calculatedTotal = (rate * quantity).toFixed(2);
++            const calculatedTotal = roundMoney(Number(rate) * Number(quantity));
+             setValue(`${name}[${index}].total`, calculatedTotal);
+         }
+     }, [rate, quantity]);

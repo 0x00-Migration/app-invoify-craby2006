@@ -1,0 +1,16 @@
+--- a/app/components/modals/invoice/InvoiceLoaderModal.tsx
++++ b/app/components/modals/invoice/InvoiceLoaderModal.tsx
+@@ -35,7 +35,7 @@
+       <DialogContent>
+         <DialogHeader className="pb-2 border-b">
+           <DialogTitle>Saved Invoices</DialogTitle>
+-          <DialogDescription>
++          <DialogDescription asChild>
+             <div className="space-y-2">
+               <p>You have {savedInvoices.length} saved invoices</p>
+               <ImportJsonButton setOpen={setOpen}/>
+@@ -50,3 +50,4 @@
+ };
+ 
+ export default InvoiceLoaderModal;
++

@@ -1,0 +1,8 @@
+--- a/i18n/messages.ts
++++ b/i18n/messages.ts
+@@ -1,4 +1,4 @@
+-import type { AbstractIntlMessages } from "next-intl";
++import type { AbstractIntlMessages } from "use-intl";
+ 
+ import enMessages from "@/i18n/locales/en.json";
+ import { DEFAULT_LOCALE } from "@/lib/variables";

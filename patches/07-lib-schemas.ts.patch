@@ -1,0 +1,56 @@
+--- a/lib/schemas.ts
++++ b/lib/schemas.ts
+@@ -74,10 +74,10 @@
+     // Items
+     quantity: z.coerce
+         .number()
+-        .gt(0, { message: "Must be a number greater than 0" }),
++        .finite().max(1_000_000).gt(0, { message: "Must be a number greater than 0" }),
+     unitPrice: z.coerce
+         .number()
+-        .gt(0, { message: "Must be a number greater than 0" })
++        .finite().max(1_000_000).gt(0, { message: "Must be a number greater than 0" })
+         .lte(Number.MAX_SAFE_INTEGER, { message: `Must be ≤ ${Number.MAX_SAFE_INTEGER}` }),
+ 
+     // Strings
+@@ -86,7 +86,7 @@
+     stringToNumber: z.coerce.number(),
+ 
+     // Charges
+-    stringToNumberWithMax: z.coerce.number().max(1000000),
++    stringToNumberWithMax: z.coerce.number().finite().min(0).max(1000000),
+ 
+     stringOptional: z.string().optional(),
+ 
+@@ -187,9 +187,9 @@
+     invoiceDate: fieldValidators.date,
+     dueDate: fieldValidators.date,
+     purchaseOrderNumber: fieldValidators.stringOptional,
+-    currency: fieldValidators.string,
++    currency: z.string().regex(/^[A-Z]{3}$/),
+     language: fieldValidators.string,
+-    items: z.array(ItemSchema),
++    items: z.array(ItemSchema).min(1).max(200),
+     paymentInformation: PaymentInformationSchema.optional(),
+     taxDetails: TaxDetailsSchema.optional(),
+     discountDetails: DiscountDetailsSchema.optional(),
+@@ -201,13 +201,18 @@
+     paymentTerms: fieldValidators.stringMin1,
+     signature: SignatureSchema.optional(),
+     updatedAt: fieldValidators.stringOptional,
+-    pdfTemplate: z.number(),
++    pdfTemplate: z.number().int().min(1).max(13),
+ });
+ 
+ const InvoiceSchema = z.object({
+     sender: InvoiceSenderSchema,
+     receiver: InvoiceReceiverSchema,
+     details: InvoiceDetailsSchema,
++}).superRefine((invoice,ctx)=>{
++ for(const [key,amount,type] of [ ['discountDetails',invoice.details.discountDetails?.amount,invoice.details.discountDetails?.amountType],['taxDetails',invoice.details.taxDetails?.amount,invoice.details.taxDetails?.amountType],['shippingDetails',invoice.details.shippingDetails?.cost,invoice.details.shippingDetails?.costType] ] as const){
++  if(type && !['amount','percentage'].includes(type))ctx.addIssue({code:z.ZodIssueCode.custom,path:['details',key],message:'Unknown charge type'});
++  if(type==='percentage' && Number(amount)>100)ctx.addIssue({code:z.ZodIssueCode.custom,path:['details',key],message:'Percentage must be between 0 and 100'});
++ }
+ });
+ 
+ export { InvoiceSchema, ItemSchema };

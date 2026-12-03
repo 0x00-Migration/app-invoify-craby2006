@@ -1,0 +1,10 @@
+--- a/i18n/navigation.ts
++++ b/i18n/navigation.ts
+@@ -1,5 +1,2 @@
+-import { createNavigation } from "next-intl/navigation";
+-import { routing } from "./routing";
+-
+-export const { Link, redirect, usePathname, useRouter, getPathname } =
+-    createNavigation(routing);
++export {useRouter,usePathname} from '@/src/platform/navigation';
++export {default as Link} from '@/src/platform/Link';

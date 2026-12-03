@@ -1,0 +1,18 @@
+--- a/lib/helpers.ts
++++ b/lib/helpers.ts
+@@ -1,5 +1,5 @@
+ // Next
+-import { NextResponse } from "next/server";
++
+ 
+ // Utils
+ import numberToWords from "number-to-words";
+@@ -204,7 +204,7 @@
+  */
+ const fileToBuffer = async (file: File) => {
+     // Convert Blob to ArrayBuffer
+-    const arrayBuffer = await new NextResponse(file).arrayBuffer();
++    const arrayBuffer = await new Response(file).arrayBuffer();
+ 
+     // Convert ArrayBuffer to Buffer
+     const pdfBuffer = Buffer.from(arrayBuffer);

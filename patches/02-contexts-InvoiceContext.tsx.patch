@@ -1,0 +1,242 @@
+--- a/contexts/InvoiceContext.tsx
++++ b/contexts/InvoiceContext.tsx
+@@ -1,5 +1,9 @@
+ "use client";
+ 
++import {persistInvoice,listInvoices,validateInvoice} from "@/src/platform/invoices";
++import {normalizeInvoice} from "@/src/platform/amounts";
++import { generateLocalPdf } from "@/src/platform/pdf";
++import { download } from "@/src/platform/files";
+ import React, {
+   createContext,
+   useCallback,
+@@ -12,7 +16,7 @@
+ import { useRouter } from "next/navigation";
+ 
+ // Next Intl
+-import { useLocale } from "next-intl";
++import { useLocale } from "use-intl";
+ 
+ // RHF
+ import { useFormContext } from "react-hook-form";
+@@ -57,6 +61,7 @@
+   invoicePdfLoading: false,
+   savedInvoices: [] as InvoiceType[],
+   pdfUrl: null as string | null,
++  pdfImages: [] as string[],
+   /** Timestamp of the last successful draft write, for the autosave indicator. */
+   draftSavedAt: null as number | null,
+   /** True while edits are sitting in the debounce window, unwritten. */
+@@ -105,7 +110,7 @@
+   } = useToasts();
+ 
+   // Get form values and methods from form context
+-  const { getValues, reset, watch } = useFormContext<InvoiceType>();
++  const { getValues, reset, watch, trigger } = useFormContext<InvoiceType>();
+ 
+   // Variables
+   const [invoicePdf, setInvoicePdf] = useState<Blob>(new Blob());
+@@ -118,32 +123,11 @@
+   const [savedInvoices, setSavedInvoices] = useState<InvoiceType[]>([]);
+ 
+   useEffect(() => {
+-    let active = true;
+-    // Encrypted at rest, so this is a promise now. The guard keeps a late
+-    // resolve from writing into an unmounted provider.
+-    readSecure<InvoiceType[]>(SAVED_INVOICES_KEY).then((saved) => {
+-      if (active) setSavedInvoices(Array.isArray(saved) ? saved : []);
+-    });
+-    return () => {
+-      active = false;
+-    };
+-  }, []);
+-
+-  /*
+-   * Warm the PDF renderer.
+-   *
+-   * Chromium takes roughly 2.3s to launch, and on a cold serverless instance
+-   * the user paid all of it on their first Generate. Kicking the launch off
+-   * now overlaps it with filling in the form.
+-   *
+-   * Deliberately fire-and-forget: the result is ignored, and a failure leaves
+-   * generation to launch the browser itself exactly as before.
+-   */
+-  useEffect(() => {
+-    const controller = new AbortController();
+-    fetch(WARM_BROWSER_API, { signal: controller.signal }).catch(() => {});
+-    return () => controller.abort();
+-  }, []);
++    const refresh=()=>{try{setSavedInvoices(listInvoices());}catch(error){window.dispatchEvent(new CustomEvent('invoify:error',{detail:(error as Error).message}));}};
++    const load=(event:Event)=>{try{reset(validateInvoice((event as CustomEvent).detail));setInvoicePdf(new Blob());}catch(error){window.dispatchEvent(new CustomEvent('invoify:error',{detail:(error as Error).message}));}};
++    refresh();window.addEventListener('invoify:saved',refresh);window.addEventListener('invoify:load',load);
++    return ()=>{window.removeEventListener('invoify:saved',refresh);window.removeEventListener('invoify:load',load);};
++  },[reset]);
+ 
+   /**
+    * Draft autosave.
+@@ -245,6 +229,7 @@
+    * generation leaked the whole PDF for the lifetime of the page. Held in
+    * state instead, with the previous URL revoked on replace and on unmount.
+    */
++  const [pdfImages, setPdfImages] = useState<string[]>([]);
+   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+ 
+   useEffect(() => {
+@@ -318,26 +303,11 @@
+     try {
+       // Locale travels as a query param so the server can render the PDF in
+       // the same language as the UI.
+-      const response = await fetch(`${GENERATE_PDF_API}?locale=${locale}`, {
+-        method: "POST",
+-        headers: { "Content-Type": "application/json" },
+-        body: JSON.stringify(data),
+-        signal: controller.signal,
+-      });
+-
+-      /*
+-       * Without this check an error response was read as a PDF blob and, since
+-       * the JSON error body has a non-zero size, reported to the user as a
+-       * successful generation.
+-       */
+-      if (!response.ok) {
+-        throw new Error(
+-          `PDF generation failed with status ${response.status}`,
+-        );
+-      }
+-
+-      const result = await response.blob();
++      const normalized=validateInvoice(data);
++      const generated = await generateLocalPdf(normalized, locale);
++      const result = generated.blob;
+       setInvoicePdf(result);
++      setPdfImages(generated.images);
+ 
+       if (result.size > 0) {
+         // Toast
+@@ -380,24 +350,11 @@
+   /**
+    * Downloads a PDF file.
+    */
+-  const downloadPdf = () => {
+-    // Only download if there is an invoice
+-    if (invoicePdf instanceof Blob && invoicePdf.size > 0) {
+-      // Create a blob URL to trigger the download
+-      const url = window.URL.createObjectURL(invoicePdf);
+-
+-      // Create an anchor element to initiate the download
+-      const a = document.createElement("a");
+-      a.href = url;
+-      a.download = "invoice.pdf";
+-      document.body.appendChild(a);
+-
+-      // Trigger the download
+-      a.click();
+-
+-      // Clean up the URL object
+-      window.URL.revokeObjectURL(url);
+-    }
++  const downloadPdf = async () => {
++    try {
++      if(!invoicePdf.size) throw new Error('Generate a PDF first');
++      await download(invoicePdf, 'pdf', getValues().details.invoiceNumber);
++    } catch { pdfGenerationError(); }
+   };
+ 
+   /**
+@@ -419,50 +376,14 @@
+    * Saves the invoice data to local storage.
+    */
+   const saveInvoice = async () => {
+-    if (invoicePdf) {
+-      // If get values function is provided, allow to save the invoice
+-      if (getValues) {
+-        // Retrieve the existing array from storage or initialize an empty array
+-        const stored = await readSecure<InvoiceType[]>(SAVED_INVOICES_KEY);
+-        const savedInvoices: InvoiceType[] = Array.isArray(stored)
+-          ? stored
+-          : [];
+-
+-        const updatedDate = new Date().toLocaleDateString(
+-          "en-US",
+-          SHORT_DATE_OPTIONS
+-        );
+-
+-        const formValues = getValues();
+-        formValues.details.updatedAt = updatedDate;
+-
+-        const existingInvoiceIndex = savedInvoices.findIndex(
+-          (invoice: InvoiceType) => {
+-            return (
+-              invoice.details.invoiceNumber === formValues.details.invoiceNumber
+-            );
+-          }
+-        );
+-
+-        // If invoice already exists
+-        if (existingInvoiceIndex !== -1) {
+-          savedInvoices[existingInvoiceIndex] = formValues;
+-
+-          // Toast
+-          modifiedInvoiceSuccess();
+-        } else {
+-          // Add the form values to the array
+-          savedInvoices.push(formValues);
+-
+-          // Toast
+-          saveInvoiceSuccess();
+-        }
+-
+-        await writeSecure(SAVED_INVOICES_KEY, savedInvoices);
+-
+-        setSavedInvoices(savedInvoices);
+-      }
+-    }
++    try {
++    if (!(await trigger())) { throw new Error("Complete the required invoice fields before saving."); }
++    const formValues=validateInvoice(getValues());
++    formValues.details.updatedAt=new Date().toISOString();
++    const existed=listInvoices().some(i=>i.details.invoiceNumber===formValues.details.invoiceNumber);
++    persistInvoice(formValues);
++    if(existed)modifiedInvoiceSuccess();else saveInvoiceSuccess();
++    } catch (error) { window.dispatchEvent(new CustomEvent("invoify:error", {detail: String((error as Error).message)})); }
+   };
+ 
+   // TODO: Change function name. (deleteInvoiceData maybe?)
+@@ -471,13 +392,12 @@
+    *
+    * @param {number} index - The index of the invoice to be deleted.
+    */
+-  const deleteInvoice = (index: number) => {
++  const deleteInvoice = async (index: number) => {
+     if (index >= 0 && index < savedInvoices.length) {
+       const updatedInvoices = [...savedInvoices];
+       updatedInvoices.splice(index, 1);
++      if (!(await writeSecure(SAVED_INVOICES_KEY, updatedInvoices))) { pdfGenerationError(); return; }
+       setSavedInvoices(updatedInvoices);
+-
+-      void writeSecure(SAVED_INVOICES_KEY, updatedInvoices);
+     }
+   };
+ 
+@@ -522,7 +442,7 @@
+    * @param {ExportTypes} exportAs - The format in which to export the invoice.
+    */
+   const exportInvoiceAs = (exportAs: ExportTypes) => {
+-    const formValues = getValues();
++    const formValues = normalizeInvoice(InvoiceSchema.parse(getValues()));
+ 
+     // Service to export invoice with given parameters
+     exportInvoice(exportAs, formValues).catch((error) => {
+@@ -585,6 +505,7 @@
+         invoicePdfLoading,
+         savedInvoices,
+         pdfUrl,
++        pdfImages,
+         draftSavedAt,
+         draftPending,
+         onFormSubmit,
+@@ -605,3 +526,4 @@
+     </InvoiceContext.Provider>
+   );
+ };
++

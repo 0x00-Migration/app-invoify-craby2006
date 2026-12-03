@@ -1,0 +1,109 @@
+{
+  "upstream": "3859b3cbae28ca4ec559db5ef87e41b798740340",
+  "parts": [
+    "components",
+    "contexts",
+    "hooks",
+    "lib",
+    "i18n",
+    "public",
+    "types.ts",
+    "services",
+    "app/components",
+    "app/globals.css"
+  ],
+  "patches": [
+    {
+      "patch": "01-contexts-ChargesContext.tsx.patch",
+      "source": "contexts/ChargesContext.tsx"
+    },
+    {
+      "patch": "02-contexts-InvoiceContext.tsx.patch",
+      "source": "contexts/InvoiceContext.tsx"
+    },
+    {
+      "patch": "03-contexts-Providers.tsx.patch",
+      "source": "contexts/Providers.tsx"
+    },
+    {
+      "patch": "04-contexts-TranslationContext.tsx.patch",
+      "source": "contexts/TranslationContext.tsx"
+    },
+    {
+      "patch": "05-hooks-useCurrencies.tsx.patch",
+      "source": "hooks/useCurrencies.tsx"
+    },
+    {
+      "patch": "06-lib-helpers.ts.patch",
+      "source": "lib/helpers.ts"
+    },
+    {
+      "patch": "07-lib-schemas.ts.patch",
+      "source": "lib/schemas.ts"
+    },
+    {
+      "patch": "08-lib-secureStore.ts.patch",
+      "source": "lib/secureStore.ts"
+    },
+    {
+      "patch": "09-i18n-messages.ts.patch",
+      "source": "i18n/messages.ts"
+    },
+    {
+      "patch": "10-i18n-navigation.ts.patch",
+      "source": "i18n/navigation.ts"
+    },
+    {
+      "patch": "11-i18n-request.ts.patch",
+      "source": "i18n/request.ts"
+    },
+    {
+      "patch": "12-services-invoice-client-exportInvoice.ts.patch",
+      "source": "services/invoice/client/exportInvoice.ts"
+    },
+    {
+      "patch": "13-app-components-index.ts.patch",
+      "source": "app/components/index.ts"
+    },
+    {
+      "patch": "14-app-components-reusables-BaseButton.tsx.patch",
+      "source": "app/components/reusables/BaseButton.tsx"
+    },
+    {
+      "patch": "15-app-components-templates-invoice-pdf-invoiceTheme.ts.patch",
+      "source": "app/components/templates/invoice-pdf/invoiceTheme.ts"
+    },
+    {
+      "patch": "16-app-components-modals-invoice-InvoiceExportModal.tsx.patch",
+      "source": "app/components/modals/invoice/InvoiceExportModal.tsx"
+    },
+    {
+      "patch": "17-app-components-modals-invoice-InvoiceLoaderModal.tsx.patch",
+      "source": "app/components/modals/invoice/InvoiceLoaderModal.tsx"
+    },
+    {
+      "patch": "18-app-components-modals-invoice-components-SavedInvoicesList.tsx.patch",
+      "source": "app/components/modals/invoice/components/SavedInvoicesList.tsx"
+    },
+    {
+      "patch": "19-app-components-invoice-actions-FinalPdf.tsx.patch",
+      "source": "app/components/invoice/actions/FinalPdf.tsx"
+    },
+    {
+      "patch": "20-app-components-invoice-actions-LivePreview.tsx.patch",
+      "source": "app/components/invoice/actions/LivePreview.tsx"
+    },
+    {
+      "patch": "21-app-components-invoice-form-SingleItem.tsx.patch",
+      "source": "app/components/invoice/form/SingleItem.tsx"
+    },
+    {
+      "patch": "22-app-components-invoice-form-TemplateGallery.tsx.patch",
+      "source": "app/components/invoice/form/TemplateGallery.tsx"
+    },
+    {
+      "patch": "23-app-components-invoice-InvoiceMain.tsx.patch",
+      "source": "app/components/invoice/InvoiceMain.tsx"
+    }
+  ]
+}

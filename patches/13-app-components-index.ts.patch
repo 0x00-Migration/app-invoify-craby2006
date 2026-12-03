@@ -1,0 +1,17 @@
+--- a/app/components/index.ts
++++ b/app/components/index.ts
+@@ -101,7 +101,6 @@
+ import DynamicInvoiceTemplate from "./templates/invoice-pdf/DynamicInvoiceTemplate";
+ 
+ // Email templates
+-import SendPdfEmail from "./templates/email/SendPdfEmail";
+ 
+ /* =========================
+    ? DEV ONLY
+@@ -158,6 +157,5 @@
+     SignatureFontSelector,
+     NewInvoiceAlert,
+     DynamicInvoiceTemplate,
+-    SendPdfEmail,
+     DevDebug,
+ };

@@ -1,0 +1,28 @@
+--- a/app/components/modals/invoice/InvoiceExportModal.tsx
++++ b/app/components/modals/invoice/InvoiceExportModal.tsx
+@@ -58,25 +58,6 @@
+                     >
+                         JSON
+                     </BaseButton>
+-                    <BaseButton
+-                        tooltipLabel="Export Invoice as CSV"
+-                        variant="outline"
+-                        className="w-full"
+-                        disabled={invoicePdfLoading}
+-                        onClick={() => exportInvoiceAs(ExportTypes.CSV)}
+-                    >
+-                        CSV
+-                    </BaseButton>
+-
+-                    <BaseButton
+-                        tooltipLabel="Export Invoice as XML"
+-                        variant="outline"
+-                        className="w-full"
+-                        disabled={invoicePdfLoading}
+-                        onClick={() => exportInvoiceAs(ExportTypes.XML)}
+-                    >
+-                        XML
+-                    </BaseButton>
+                 </div>
+             </DialogContent>
+         </Dialog>

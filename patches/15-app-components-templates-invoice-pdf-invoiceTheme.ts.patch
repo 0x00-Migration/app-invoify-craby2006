@@ -1,0 +1,16 @@
+--- a/app/components/templates/invoice-pdf/invoiceTheme.ts
++++ b/app/components/templates/invoice-pdf/invoiceTheme.ts
+@@ -65,7 +65,7 @@
+  * everything else still renders in the chosen family.
+  */
+ const GLYPH_FALLBACK =
+-    "'IBM Plex Sans', 'Noto Sans Hebrew', 'Noto Sans Arabic', system-ui, sans-serif";
++    "'IBM Plex Sans', 'Noto Sans Hebrew', 'Noto Sans Arabic', 'Noto Sans SC', system-ui, sans-serif";
+ 
+ export const INVOICE_FONTS: {
+     id: InvoiceFontId;
+@@ -200,3 +200,4 @@
+ 
+     return luminance > 0.45 ? "#111827" : "#ffffff";
+ }
++
