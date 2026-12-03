@@ -18,6 +18,9 @@ try{
  result.fullProcessExit=true;
  session=await Acde.launch(options);
  await session.window('invoify').getByRole('button',{name:'Toggle theme',exact:true}).waitFor({state:'visible'});
+ const loaded=await session.action('invoify','load_invoice',{invoiceId:'RESTART-2026'});if(!loaded.ok)throw new Error(JSON.stringify(loaded));
+ const loadedName=await session.window('invoify').getByRole('textbox',{name:'Name:',exact:true}).first().evaluate(el=>el.value);
+ if(loadedName!==invoice.sender.name)throw new Error('Action returned before the invoice was loaded into the editor');
  const after=await session.window('invoify').evaluate('({invoices:JSON.parse(localStorage.getItem("savedInvoices")),theme:localStorage.getItem("theme"),dark:document.documentElement.classList.contains("dark")})');
  if(JSON.stringify(before)!==JSON.stringify(after))throw new Error('Persistence differs after full process restart: '+JSON.stringify({before,after}));
  result.status='PASS';result.before=before;result.after=after;

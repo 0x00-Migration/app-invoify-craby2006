@@ -3,7 +3,7 @@ import {writeFileSync,mkdirSync} from 'node:fs';
 mkdirSync('.acde/test-artifacts',{recursive:true});
 import {FORM_DEFAULT_VALUES} from '../upstream/lib/variables';
 const party={name:'迁移测试公司',address:'测试路 18 号',zipCode:'200000',city:'上海',country:'中国',email:'test@example.com',phone:'12345678',customInputs:[]};
-const invoice={...FORM_DEFAULT_VALUES,sender:party,receiver:{...party,name:'Client Unicode café'},details:{...FORM_DEFAULT_VALUES.details,invoiceNumber:'INV-2026-001',invoiceDate:'2026-12-04T00:00:00.000Z',dueDate:'2026-12-10T00:00:00.000Z',items:[{name:'服务 中文 café',description:'Unicode invoice',quantity:2,unitPrice:19.99,total:39.98}],subTotal:39.98,totalAmount:39.98,totalAmountInWords:'',paymentTerms:'Net 7 days',paymentInformation:{bankName:'Local Bank',accountName:'Test Account',accountNumber:'123456'}}};
+const invoice={...FORM_DEFAULT_VALUES,sender:party,receiver:{...party,name:'Client Unicode café'},details:{...FORM_DEFAULT_VALUES.details,invoiceLogo:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=',signature:{data:'Signed Unicode café',fontFamily:'Dancing Script'},invoiceNumber:'INV-2026-001',invoiceDate:'2026-12-04T00:00:00.000Z',dueDate:'2026-12-10T00:00:00.000Z',items:[{name:'服务 中文 café',description:'Unicode invoice',quantity:2,unitPrice:19.99,total:39.98}],subTotal:39.98,totalAmount:39.98,totalAmountInWords:'',paymentTerms:'Net 7 days',paymentInformation:{bankName:'Local Bank',accountName:'Test Account',accountNumber:'123456'}}};
 test('two full invoice workflows with saved data and genuine files', {timeout:180000,localStorage:{'invoify:invoiceDraft':JSON.stringify(invoice)}},async({app,acde})=>{
  await expect(app!.getByRole('textbox',{name:'Name:',exact:true}).first()).toHaveValue(party.name);
  for(let round=1;round<=2;round++){
@@ -20,7 +20,7 @@ test('two full invoice workflows with saved data and genuine files', {timeout:18
   await app!.getByRole('button',{name:'Download',exact:true}).click();
   await app!.getByRole('button',{name:'Save',exact:true}).click();
   const saved=await app!.evaluate('JSON.parse(localStorage.getItem("savedInvoices"))');
-  expect(saved.length).toBe(1);expect(saved[0].details.totalAmount).toBe(39.98);
+  expect(saved.length).toBe(1);expect(saved[0].details.totalAmount).toBe(39.98);expect(saved[0].details.invoiceLogo).toBe(invoice.details.invoiceLogo);expect(saved[0].details.signature.data).toBe(invoice.details.signature.data);
   expect(saved[0].sender.name).toBe(round===1?party.name:'第二轮 公司 café');
   await app!.getByRole('button',{name:'More actions',exact:true}).click();
   await app!.getByRole('button',{name:'Export Invoice',exact:true}).click();
