@@ -46,7 +46,7 @@
         "zod": "^3.22.2",
       },
       "devDependencies": {
-        "@acde/api": "https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz",
+        "@acde/api": "file:./.acde-sdk",
         "@fontsource/alex-brush": "5.1.0",
         "@fontsource/dancing-script": "5.1.0",
         "@fontsource/great-vibes": "5.1.0",
@@ -69,7 +69,7 @@
     },
   },
   "packages": {
-    "@acde/api": ["@acde/api@https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz", {}, "sha512-sfVCRiyn9MTWLG8Un+dz+EMwly+qp0SUuPNCaJseRqsUVWm4amzQCN5gHCSgH9qWfwD6fvpmMdU6rVDMUsw4cw=="],
+    "@acde/api": ["@acde/api@file:.acde-sdk", {}],
 
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 
