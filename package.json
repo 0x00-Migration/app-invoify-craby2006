@@ -70,7 +70,7 @@
     "@types/react": "^18.2.22",
     "@types/react-dom": "^18.2.7",
     "@types/react-signature-canvas": "^1.0.4",
-    "@acde/api": "https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz",
+    "@acde/api": "file:./.acde-sdk",
     "vite": "6.4.1",
     "@vitejs/plugin-react": "4.7.0",
     "@fontsource/noto-sans-sc": "5.2.9"
