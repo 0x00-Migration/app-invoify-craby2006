@@ -504,13 +504,18 @@ export const InvoiceContextProvider = ({
    * @param {ExportTypes} exportAs - The format in which to export the invoice.
    */
   const exportInvoiceAs = (exportAs: ExportTypes) => {
-    const formValues = normalizeInvoice(InvoiceSchema.parse(getValues()));
+    try {
+      const formValues = normalizeInvoice(InvoiceSchema.parse(getValues()));
 
-    // Service to export invoice with given parameters
-    exportInvoice(exportAs, formValues).catch((error) => {
-      console.error("Error exporting invoice:", error);
+      // Service to export invoice with given parameters
+      exportInvoice(exportAs, formValues).catch((error) => {
+        console.error("Error exporting invoice:", error);
+        exportInvoiceError();
+      });
+    } catch (error) {
+      console.error("Invalid invoice data for export:", error);
       exportInvoiceError();
-    });
+    }
   };
 
   /**
@@ -550,8 +555,11 @@ export const InvoiceContextProvider = ({
           return;
         }
 
-        // Reset form with imported data
-        reset(importedData);
+        // Normalize amounts and clear any generated PDF so LivePreview stays in sync
+        const normalized = normalizeInvoice(validated.data);
+        reset(normalized);
+        setInvoicePdf(new Blob());
+        setPdfImages([]);
       } catch (error) {
         console.error("Error parsing JSON file:", error);
         importInvoiceError();

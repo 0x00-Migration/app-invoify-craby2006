@@ -28,7 +28,7 @@ type SavedInvoicesListProps = {
 };
 
 const SavedInvoicesList = ({ setModalState }: SavedInvoicesListProps) => {
-    const { savedInvoices, onFormSubmit, deleteInvoice } = useInvoiceContext();
+    const { savedInvoices, onFormSubmit, deleteInvoice, removeFinalPdf } = useInvoiceContext();
 
     const { reset } = useFormContext<InvoiceType>();
 
@@ -36,7 +36,9 @@ const SavedInvoicesList = ({ setModalState }: SavedInvoicesListProps) => {
         const selected=structuredClone(source);
         selected.details.invoiceDate=new Date(selected.details.invoiceDate).toISOString();
         selected.details.dueDate=new Date(selected.details.dueDate).toISOString();
-        reset(selected); setModalState(false);
+        reset(selected);
+        removeFinalPdf();
+        setModalState(false);
     };
     const loadAndGeneratePdf = (source: InvoiceType) => { load(source); onFormSubmit(structuredClone(source)); };
 
