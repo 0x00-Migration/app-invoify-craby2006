@@ -9,7 +9,11 @@
 
 ## 1. 安装说明
 
-源码构建环境需要 Git、Bun `1.4+`（已验证 `1.4.4`）与官方 **acdev 1.2.3**，SDK 锁定 `@acde/api@1.2.3`。**无需安装外部浏览器或额外系统库**，应用运行期完全离线。
+**无需安装外部浏览器或额外系统库**，应用运行期完全离线。
+
+### 方式 A：源码在线构建与安装
+
+构建环境需要 Git、Bun `1.4+`（已验证 `1.4.4` / `1.4.5`）、Node.js `20+`（`prebuild` 钩子调用 `node scripts/build-pdf-css.mjs`）与官方 **acdev 1.2.3**，SDK 锁定 `@acde/api@1.2.3`。
 
 ```sh
 bun install --frozen-lockfile
@@ -21,16 +25,25 @@ acdev build
 acdev install
 ```
 
-在 Dopame OS 应用菜单打开 **Invoify**。开发阶段可在源码目录运行 `acdev dev`，正式验收以 `acdev build` 打包并 `acdev install` 安装至活体 Dopame OS 为准。
+### 方式 B：离线 Dopame OS 直接安装预构建 `.acde` 目录
+
+若目标 Dopame OS 环境已分发预构建的 `.acde` 包目录，可直接执行本地安装（如需清理重装可先执行卸载）：
+
+```sh
+acdev uninstall invoify-dopame   # 仅清理重装时需要
+acdev install <package-dir>      # 例如 acdev install /home/tester/invoify-final-acde
+```
+
+安装完成后，在 Dopame OS 应用菜单打开 **Invoify**。开发阶段可在源码目录运行 `acdev dev`，正式验收以 `acdev build` 打包并 `acdev install` 安装至活体 Dopame OS 为准。
 
 ---
 
 ## 2. 应用使用说明
 
 - **分步表单与金额计算**：支持 `From & To`（含自定义字段）、`Invoice Details`（编号、日期选择器、币种、模板选择、Logo 上传）、`Line Items`（中英文条目、数量、单价及实时小计）、`Payment Info` 与 `Summary`（Discount、Tax、Shipping 开关与金额/百分比切换，实时重算 Subtotal 与 Total）。
-- **实时预览与 13 套模板**：编辑表单后右侧 `LivePreview` 实时同步；支持切换 13 套模板、主题（浅色/深色）、强调色、字体与排版密度，以及发件人/收件人地址簿。
-- **PDF 生成与下载**：点击 `Generate PDF` 调用后端随包 Chromium 渲染真实 A4 矢量 PDF，并在右侧展示分页 PNG 预览图；点击 `Download` 通过 `acde:fs` 将唯一命名 `.pdf` 文件写入 `Downloads`；点击 `Back to Live Preview` 或修改表单可返回实时预览。
-- **保存、载入与导出/导入**：点击 `Save` 持久化当前发票（保留 Logo 与电子签名）；通过 `More actions` → `Load Invoice` 可载入、删除或导入 JSON；通过 `More actions` → `Export Invoice` 支持导出 JSON、CSV 与 XML 至 `Downloads`。
+- **实时预览与 13 套模板**：编辑表单时支持切换 13 套模板、主题（浅色/深色）、强调色、字体与排版密度，以及发件人/收件人地址簿。在默认窗口宽度（`1200×800`，`< 1280px`）下，通过底部固定栏的 `Preview` 抽屉打开实时预览与最终 PDF 视图；在 `>= 1280px` 宽屏或最大化窗口下，右侧常驻 `LivePreview` 面板实时同步。
+- **PDF 生成与下载**：点击 `Generate PDF` 调用后端随包 Chromium 渲染真实 A4 矢量 PDF，并在预览视图展示分页 PNG 预览图；点击 `Download` 通过 `acde:fs` 将唯一命名 `.pdf` 文件写入 `Downloads`；点击 `Back to Live Preview` 或修改表单可返回实时预览。
+- **保存、载入与导出/导入**：点击 `Save` 持久化当前发票（保留 Logo 与电子签名）。在默认窗口宽度（`< 1280px`）下，`Load Invoice`、`Export Invoice`、`New Invoice` 与 `Reset Form` 位于表单下方的 `ACTIONS` 列表；在 `>= 1280px` 宽屏窗口下上述操作收敛于预览栏右上角 `More actions` 菜单。通过 `Load Invoice` 可载入、删除或导入 JSON；通过 `Export Invoice` 支持导出 JSON、CSV 与 XML 至 `Downloads`。
 
 ---
 
