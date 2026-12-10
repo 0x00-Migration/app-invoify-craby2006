@@ -46,7 +46,7 @@ acdev install
 ## 4. Chromium / Puppeteer 打包机制
 
 - **随包分发**：`@sparticuz/chromium@138.0.2` 与 `puppeteer-core@24.9.0` 通过 `serverExternalPackages` 与 `outputFileTracingIncludes` 随包打入 `.acde/backend/node_modules/@sparticuz/chromium/bin/`（包含 `chromium.br`、`al2023.tar.br`、`swiftshader.tar.br`、`fonts.tar.br`）。
-- **按需首次解压**：`services/invoice/server/browser.ts` 基于 `require.resolve("@sparticuz/chromium/package.json")` 与 `import.meta.dir` 定位随包 `bin/`（不依赖 `process.cwd()`），首次生成 PDF 时将压缩包解压至 `$ACDE_APP_DATA/.cache/chromium/138.0.2` 并写入 `.ready` 原子标记。
+- **按需首次解压**：`services/invoice/server/browser.ts` 通过 `__non_webpack_require__.resolve("@sparticuz/chromium/package.json")` 与 `process.argv[1]` 入口脚本锚点进行运行时定位（不依赖 `process.cwd()`，无构建机路径内联），首次生成 PDF 时将压缩包解压至 `$ACDE_APP_DATA/.cache/chromium/138.0.2` 并写入 `.ready` 原子标记。
 - **Dopame `bwrap` 动态库与 ELF `PT_INTERP` 自适应**：
   - 由于 Dopame OS 沙箱内 `/lib64` 缺失，随包 `chromium` 默认 `PT_INTERP`（`/lib64/ld-linux-x86-64.so.2`）会触发 `ENOENT`。`services/invoice/server/elfInterp.ts` 在运行时通过 `/proc/self/maps`（及 `process.execPath` 回退）动态解析当前沙箱真实 `ld-linux-x86-64.so.2`（无硬编码 `/nix/store/<hash>`），并在 ELF64 `PT_LOAD` 页尾间隙重定位改写 `PT_INTERP`。
   - 启动子进程时注入 `LD_LIBRARY_PATH=${al2023Dir}/lib:${cacheDir}:/run/current-system/sw/share/nix-ld/lib`，并显式移除 `HTTP_PROXY`、`http_proxy`、`HTTPS_PROXY`、`https_proxy`、`ALL_PROXY`、`all_proxy`、`NODE_USE_ENV_PROXY` 与 `FONTCONFIG_PATH`，同时传入 `--no-proxy-server`。

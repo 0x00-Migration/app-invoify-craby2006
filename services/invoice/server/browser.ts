@@ -7,8 +7,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, isAbsolute, join } from "node:path";
 import { createBrotliDecompress } from "node:zlib";
 import type { Browser } from "puppeteer-core";
 import { extract as tarExtract } from "tar-fs";
@@ -40,22 +39,52 @@ let extractionPromise: Promise<{ execPath: string; ldLibraryPath: string }> | nu
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let activeBrowser: Browser | null = null;
 
-function resolveChromiumBinDir(): string {
+declare const __non_webpack_require__: NodeRequire | undefined;
+
+export function resolveChromiumBinDir(): string {
+    const chromiumPkg = ["@sparticuz", "chromium", "package.json"].join("/");
+    const binSubpath = ["node_modules", "@sparticuz", "chromium", "bin"];
     const candidates: string[] = [];
-    try {
-        const req = createRequire(import.meta.url);
-        const pkgJson = req.resolve("@sparticuz/chromium/package.json");
-        candidates.push(join(dirname(pkgJson), "bin"));
-    } catch {
-        // Fallback below
+
+    if (typeof __non_webpack_require__ === "function") {
+        try {
+            const pkgJson = __non_webpack_require__.resolve(chromiumPkg);
+            candidates.push(join(dirname(pkgJson), "bin"));
+        } catch {
+            // Fallback below
+        }
     }
 
-    const moduleDir = dirname(fileURLToPath(import.meta.url));
-    candidates.push(
-        join(moduleDir, "../../../node_modules/@sparticuz/chromium/bin"),
-        join(moduleDir, "../../../../node_modules/@sparticuz/chromium/bin"),
-        join(moduleDir, "../../../../../node_modules/@sparticuz/chromium/bin")
-    );
+    const entryScript = process.argv[1];
+    if (entryScript && isAbsolute(entryScript)) {
+        try {
+            const pkgJson = createRequire(entryScript).resolve(chromiumPkg);
+            candidates.push(join(dirname(pkgJson), "bin"));
+        } catch {
+            // Fallback below
+        }
+        const entryDir = dirname(entryScript);
+        candidates.push(
+            join(entryDir, ...binSubpath),
+            join(entryDir, "..", ...binSubpath)
+        );
+    }
+
+    if (typeof __dirname === "string" && isAbsolute(__dirname)) {
+        try {
+            const pkgJson = createRequire(join(__dirname, "package.json")).resolve(
+                chromiumPkg
+            );
+            candidates.push(join(dirname(pkgJson), "bin"));
+        } catch {
+            // Fallback below
+        }
+        candidates.push(
+            join(__dirname, "../../../", ...binSubpath),
+            join(__dirname, "../../../../", ...binSubpath),
+            join(__dirname, "../../../../../", ...binSubpath)
+        );
+    }
 
     for (const dir of candidates) {
         if (existsSync(join(dir, "chromium.br"))) {
