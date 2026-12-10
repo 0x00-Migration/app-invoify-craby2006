@@ -13,7 +13,7 @@
 
 ### 方式 A：源码在线构建与安装
 
-构建环境需要 Git、Bun `1.4+`（已验证 `1.4.4` / `1.4.5`）、Node.js `20+`（`prebuild` 钩子调用 `node scripts/build-pdf-css.mjs`）与官方 **acdev 1.2.3**，SDK 锁定 `@acde/api@1.2.3`。
+构建环境需要 Git、Bun `1.4+`（已验证 `1.4.4` / `1.4.5`）、Node.js `20+`（`prebuild` 钩子调用 `node scripts/build-pdf-css.mjs`）与官方 **acdev 1.2.3** / 评审版 **1.2.3-ces.7**，SDK 通过随仓 `.acde-sdk`（`file:./.acde-sdk`）本地锁定，安装依赖时无需在线拉取 `@acde/api`。
 
 ```sh
 bun install --frozen-lockfile
@@ -104,3 +104,9 @@ acdev install <package-dir>      # 例如 acdev install /home/tester/invoify-fin
 - **首次冷解压与软件渲染延迟**：首次触发 PDF 生成需解压 `@sparticuz/chromium`（约 `202 MiB`）并在无 GPU 的 VM 内进行软件渲染，冷启动耗时显著高于温态复用。
 - **存储配额**：`localStorage` 受约 `5 MiB` 配额限制，含多张大体积 base64 Logo 的发票列表可能接近配额，建议定期通过 JSON 导出备份。
 - **语音输入与自然语言总管测试**：依赖浏览器在线语音识别的语音输入在离线环境不可用；在桌面内通过 Steward 进行自然语言多轮调度需宿主/系统已配置可用的 LLM 模型。
+
+---
+
+## 9. AI 工具
+
+使用 OpenAI Codex、Google Antigravity / Gemini 与 OpenMausBot 完成需求分析、架构迁移、缺陷修复、测试验证与文档整理。
