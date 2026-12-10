@@ -54,7 +54,7 @@ function resolveChromiumBinDir(): string {
     candidates.push(
         join(moduleDir, "../../../node_modules/@sparticuz/chromium/bin"),
         join(moduleDir, "../../../../node_modules/@sparticuz/chromium/bin"),
-        join(process.cwd(), "node_modules/@sparticuz/chromium/bin")
+        join(moduleDir, "../../../../../node_modules/@sparticuz/chromium/bin")
     );
 
     for (const dir of candidates) {

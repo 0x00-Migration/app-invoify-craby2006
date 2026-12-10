@@ -43,7 +43,8 @@
       },
       "annotations": {
         "readOnly": true,
-        "destructive": false
+        "destructive": false,
+        "toolRisk": "readOnly"
       }
     },
     {
@@ -130,7 +131,8 @@
       },
       "annotations": {
         "readOnly": false,
-        "destructive": true
+        "destructive": true,
+        "toolRisk": "destructive"
       }
     },
     {
@@ -159,7 +161,8 @@
       },
       "annotations": {
         "readOnly": false,
-        "destructive": true
+        "destructive": true,
+        "toolRisk": "destructive"
       }
     },
     {
@@ -188,7 +191,8 @@
       },
       "annotations": {
         "readOnly": false,
-        "destructive": false
+        "destructive": false,
+        "toolRisk": "risky"
       },
       "longRunning": true
     },
@@ -218,7 +222,8 @@
       },
       "annotations": {
         "readOnly": false,
-        "destructive": false
+        "destructive": false,
+        "toolRisk": "risky"
       }
     }
   ]

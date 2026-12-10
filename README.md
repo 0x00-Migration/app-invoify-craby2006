@@ -76,11 +76,11 @@ acdev install
 
 | Action | 入参要点 | 出参要点 | 风险标注与特性 |
 |---|---|---|---|
-| `list_invoices` | `{}`（无参数） | `{ invoices: [{ invoiceId, sender, total, currency }] }` | `readOnly: true, destructive: false` |
-| `save_invoice` | `{ invoice: { sender, receiver, details }, overwrite?: boolean }`（省略派生字段时自动重算） | `{ invoiceId, total, currency }` | `readOnly: false, destructive: true`；已有编号需 `overwrite: true` |
-| `load_invoice` | `{ invoiceId }` | `{ invoiceId, invoice }` | `readOnly: false, destructive: true`；载入编辑器并同步 LivePreview |
-| `export_invoice_pdf` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false, longRunning: true`；支持 `call.signal` 与 `call.progress` |
-| `export_invoice_json` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false` |
+| `list_invoices` | `{}`（无参数） | `{ invoices: [{ invoiceId, sender, total, currency }] }` | `readOnly: true, destructive: false, toolRisk: "readOnly"` |
+| `save_invoice` | `{ invoice: { sender, receiver, details }, overwrite?: boolean }`（省略派生字段时自动重算） | `{ invoiceId, total, currency }` | `readOnly: false, destructive: true, toolRisk: "destructive"`；已有编号需 `overwrite: true` |
+| `load_invoice` | `{ invoiceId }` | `{ invoiceId, invoice }` | `readOnly: false, destructive: true, toolRisk: "destructive"`；载入编辑器并同步 LivePreview |
+| `export_invoice_pdf` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false, toolRisk: "risky", longRunning: true`；支持 `call.signal` 与 `call.progress` |
+| `export_invoice_json` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false, toolRisk: "risky"` |
 
 ---
 
