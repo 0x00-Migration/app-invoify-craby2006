@@ -28,7 +28,10 @@ import { InvoiceType } from "@/types";
 
 const InvoiceMain = () => {
     const formContext = useFormContext<InvoiceType>();
-    const { handleSubmit } = formContext;
+    const {
+        handleSubmit,
+        formState: { errors },
+    } = formContext;
 
     // Get the needed values from invoice context
     const { onFormSubmit } = useInvoiceContext();
@@ -38,6 +41,11 @@ const InvoiceMain = () => {
     const [issues,setIssues]=useState<{path:string;message:string}[]>([]);
     const summary=useRef<HTMLDivElement>(null);
     useEffect(()=>{if(issues.length)summary.current?.focus();},[issues]);
+    useEffect(()=>{
+      if(issues.length>0 && Object.keys(errors).length===0){
+        setIssues([]);
+      }
+    },[issues.length,errors]);
     const invalid=(errors:unknown)=>{
       const collected:{path:string;message:string}[]=[];
       const visit=(value:unknown,path:string)=>{

@@ -23,6 +23,7 @@ import {
 
 // Utils
 import { cn } from "@/lib/utils";
+import { resolveSelectedDate } from "@/lib/dateSelection";
 
 // Styles
 import { fieldControl, fieldLabel, fieldRow } from "./fieldStyles";
@@ -74,6 +75,7 @@ const DatePickerFormField = ({ name, label }: DatePickerFormFieldProps) => {
                                     <PopoverTrigger asChild>
                                         <FormControl>
                                             <Button
+                                                type="button"
                                                 variant={"outline"}
                                                 className={cn(
                                                     "w-full justify-start font-normal",
@@ -103,11 +105,19 @@ const DatePickerFormField = ({ name, label }: DatePickerFormFieldProps) => {
                                     >
                                         <Calendar
                                             mode="single"
+                                            required
                                             captionLayout="dropdown-buttons"
                                             defaultMonth={validDate}
                                             selected={validDate}
-                                            onSelect={(e) => {
-                                                field.onChange(e);
+                                            onSelect={(date, selectedDay) => {
+                                                const next = resolveSelectedDate(
+                                                    date,
+                                                    selectedDay
+                                                );
+                                                if (next) {
+                                                    field.onChange(next);
+                                                    field.onBlur();
+                                                }
                                                 setIsPopoverOpen(false);
                                             }}
                                             disabled={(date) =>
