@@ -1,6 +1,6 @@
 import {test,expect} from 'bun:test';
 import {roundMoney,totals} from '../../src/platform/amounts';
-import {InvoiceSchema} from '../../.invoify-src/lib/schemas';
+import {InvoiceSchema} from '../../lib/schemas';
 test('currency rounding and upstream charge order',()=>{
  expect(roundMoney(1.005)).toBe(1.01);
  expect(totals([{quantity:3,unitPrice:0.1},{quantity:2,unitPrice:19.99}],10,'percentage',13,'percentage',5,'amount')).toEqual({subTotal:40.28,totalAmount:45.96});
