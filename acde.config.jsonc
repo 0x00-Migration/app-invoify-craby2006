@@ -3,30 +3,48 @@
   "type": "app",
   "id": "invoify",
   "label": "Invoify",
-  "description": "Offline invoice editor with live preview, PDF and JSON export",
-  "icon": "upstream/public/assets/img/invoify-logo.svg",
-  "entry": "index.html",
-  "framework": "vite",
-  "backend": false,
+  "description": "Offline invoice editor with live preview, Chromium PDF and JSON export",
+  "icon": "public/assets/img/invoify-logo.svg",
+  "framework": "next",
+  "size": [1200, 800],
   "capabilities": {
     "fs": {
-      "roots": [
-        "downloads"
-      ]
+      "roots": ["downloads"]
     }
   },
   "heapMb": 512,
   "actions": [
     {
       "name": "list_invoices",
-      "description": "List saved invoices with identifiers, currency and calculated totals.",
+      "description": "List saved invoices with identifiers, sender, currency and calculated totals.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "invoices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": { "type": "string" },
+                "sender": { "type": "string" },
+                "total": { "type": "number" },
+                "currency": { "type": "string" }
+              },
+              "required": ["invoiceId", "sender", "total", "currency"]
+            }
+          }
+        },
+        "required": ["invoices"]
+      },
       "annotations": {
-        "readOnly": true
+        "readOnly": true,
+        "destructive": false,
+        "toolRisk": "readOnly"
       }
     },
     {
@@ -37,20 +55,84 @@
         "properties": {
           "invoice": {
             "type": "object",
-            "description": "Complete Invoify invoice: sender, receiver, details including items, dates, payment terms and currency"
+            "description": "Complete Invoify invoice: sender, receiver, details including items, dates, payment terms and currency",
+            "properties": {
+              "sender": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "address": { "type": "string" },
+                  "zipCode": { "type": "string" },
+                  "city": { "type": "string" },
+                  "country": { "type": "string" },
+                  "email": { "type": "string" },
+                  "phone": { "type": "string" }
+                },
+                "required": ["name", "address", "zipCode", "city", "country", "email", "phone"]
+              },
+              "receiver": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "address": { "type": "string" },
+                  "zipCode": { "type": "string" },
+                  "city": { "type": "string" },
+                  "country": { "type": "string" },
+                  "email": { "type": "string" },
+                  "phone": { "type": "string" }
+                },
+                "required": ["name", "address", "zipCode", "city", "country", "email", "phone"]
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "invoiceNumber": { "type": "string" },
+                  "invoiceDate": { "type": "string" },
+                  "dueDate": { "type": "string" },
+                  "currency": { "type": "string" },
+                  "language": { "type": "string" },
+                  "paymentTerms": { "type": "string" },
+                  "pdfTemplate": { "type": "integer", "minimum": 1, "maximum": 13 },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": { "type": "string" },
+                        "quantity": { "type": "number" },
+                        "unitPrice": { "type": "number" }
+                      },
+                      "required": ["name", "quantity", "unitPrice"]
+                    }
+                  }
+                },
+                "required": ["invoiceNumber", "invoiceDate", "dueDate", "currency", "language", "paymentTerms", "pdfTemplate", "items"]
+              }
+            },
+            "required": ["sender", "receiver", "details"]
           },
           "overwrite": {
             "type": "boolean",
             "default": false
           }
         },
-        "required": [
-          "invoice"
-        ],
+        "required": ["invoice"],
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "invoiceId": { "type": "string" },
+          "total": { "type": "number" },
+          "currency": { "type": "string" }
+        },
+        "required": ["invoiceId", "total", "currency"]
+      },
       "annotations": {
-        "destructive": true
+        "readOnly": false,
+        "destructive": true,
+        "toolRisk": "destructive"
       }
     },
     {
@@ -66,18 +148,26 @@
             "description": "Exact saved invoice number"
           }
         },
-        "required": [
-          "invoiceId"
-        ],
+        "required": ["invoiceId"],
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "invoiceId": { "type": "string" },
+          "invoice": { "type": "object" }
+        },
+        "required": ["invoiceId", "invoice"]
+      },
       "annotations": {
-        "destructive": true
+        "readOnly": false,
+        "destructive": true,
+        "toolRisk": "destructive"
       }
     },
     {
       "name": "export_invoice_pdf",
-      "description": "Generate a real PDF from a saved invoice and write a new uniquely named file in Downloads. Return its root and path.",
+      "description": "Generate a real Chromium PDF from a saved invoice and write a new uniquely named file in Downloads. Return its root and path.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -88,13 +178,21 @@
             "description": "Exact saved invoice number"
           }
         },
-        "required": [
-          "invoiceId"
-        ],
+        "required": ["invoiceId"],
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "root": { "type": "string" },
+          "path": { "type": "string" }
+        },
+        "required": ["root", "path"]
+      },
       "annotations": {
-        "destructive": false
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
       },
       "longRunning": true
     },
@@ -111,13 +209,21 @@
             "description": "Exact saved invoice number"
           }
         },
-        "required": [
-          "invoiceId"
-        ],
+        "required": ["invoiceId"],
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "root": { "type": "string" },
+          "path": { "type": "string" }
+        },
+        "required": ["root", "path"]
+      },
       "annotations": {
-        "destructive": false
+        "readOnly": false,
+        "destructive": false,
+        "toolRisk": "risky"
       }
     }
   ]

@@ -1,15 +1,6 @@
 node_modules/
 .acde/
-
+.next/
 .invoify-src/
-# Earlier materialized development copies; canonical source is upstream + patches.
-/components/
-/contexts/
-/hooks/
-/lib/
-/i18n/
-/public/
-/types.ts
-/services/
-/app/components/
-/app/globals.css
+next-env.d.ts
+tsconfig.tsbuildinfo

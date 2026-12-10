@@ -1,84 +1,106 @@
 # Invoify for Dopame OS
 
-离线填写发票、实时预览，生成 PDF，并保存、载入和导出完整 JSON。保留上游分步表单、发票外观设置、模板、客户/发件人地址簿与 JSON 导入。
+离线发票编辑、实时预览、真实 Chromium 矢量 PDF 生成、保存/载入与 JSON/CSV/XML 导出的 Dopame OS 桌面应用（基于 Next.js `15.3.8` standalone + `puppeteer-core@24.9.0` + `@sparticuz/chromium@138.0.2`）。保留上游分步表单、13 套发票模板、外观设置、发件人/收件人地址簿与 JSON 导入能力，并在运行期彻底离线运行。
 
-## 原项目
+- 上游来源：[al1abb/invoify](https://github.com/al1abb/invoify)（`0.1.0`，固定提交 `3859b3cbae28ca4ec559db5ef87e41b798740340`，MIT）。
+- 原始快照保留在 `upstream/`（未改动，保留 [LICENSE](LICENSE) 与 [upstream/LICENSE](upstream/LICENSE)，第三方依赖与字体许可见 `third-party-licenses/`）。
 
-- [al1abb/invoify](https://github.com/al1abb/invoify)，package 版本 `0.1.0`，固定提交 [`3859b3c`](https://github.com/al1abb/invoify/tree/3859b3cbae28ca4ec559db5ef87e41b798740340)，MIT。
-- 原始源码快照位于 `upstream/`，没有使用子模块；保留原始 [LICENSE](LICENSE) 和 [upstream/LICENSE](upstream/LICENSE)。依赖及字体许可见 `third-party-licenses/`。
+---
 
-## 改了什么
+## 1. 安装说明
 
-- 使用 React + Vite 静态应用，复用上游表单、13 个模板及翻译。`src/platform/` 仅适配原先依赖 Next.js、后端和系统能力的边界；没有远程网页套壳。
-- 用本地 canvas 与 jsPDF 替代 Puppeteer/Chromium 服务。通过 Vite 的小型兼容补丁跳过 html2canvas 的 iframe 克隆；绘制隔离的同一上游模板，然后将同一组图片写入 PDF 和生成结果预览。字体随包，含简体中文字体。
-- 将上游依赖 `crypto.subtle` 的加密存储改成 Dopame 每应用隔离的持久化 localStorage。**数据没有应用层加密**。保存成功前检查实际写入结果；损坏数据报错并保留原始存储，容量不足时允许导出 JSON 备份。
-- 下载使用 `acde:fs` 的 `downloads` 根目录，生成唯一文件名，避免覆盖已有文件。JSON 导出不再需要 HTTP 服务。
-- 统一金额计算和导出前校验：条目按两位小数舍入，依次折扣、税费、运费，每一步舍入；百分比限制 0–100，拒绝非有限数、负数和超限数据。载入时保留 logo 和签名，修复上游清空这两项的问题。
-- 原始源码与迁移改动分开：`patches/manifest.json` 列出逐文件补丁；构建时 `scripts/prepare-source.mjs` 从原始快照生成 `.invoify-src/` 并应用补丁。不要直接修改生成目录。
+**无需安装外部浏览器或额外系统库**，应用运行期完全离线。
 
-## 服务
+### 方式 A：源码在线构建与安装
 
-- **随包带的：** 静态 HTML/CSS/JS、React 18.2.0、html2canvas 1.4.1、jsPDF 3.0.4，以及字体与本地货币清单。精确依赖由 `bun.lock` 固定。
-- **现场安装的：** 无。无数据库、SMTP、Chromium、云服务、API 密钥或付费接口；无应用后端、网络监听端口或 AF_UNIX 服务。
-- **系统能力：** `fs` 仅申请 Downloads；发票、草稿、主题及语言保存在应用隔离的本地存储。`acdev dev` 的 Downloads 是开发会话目录，不是宿主机平时使用的下载目录。
-
-### 安装和运行
-
-源码构建环境需要 Git、Bun 1.4+ 和官方稳定 **acdev 1.2.3**。CLI 与 SDK 是两个不同组件；本项目锁定 `@acde/api` 1.2.3。无需安装额外系统库或浏览器。
+构建环境需要 Git、Bun `1.4+`（已验证 `1.4.4` / `1.4.5`）、Node.js `20+`（`prebuild` 钩子调用 `node scripts/build-pdf-css.mjs`）与官方 **acdev 1.2.3**，SDK 锁定 `@acde/api@1.2.3`。
 
 ```sh
-git clone https://github.com/0x00-Migration/app-invoify-craby2006.git
-cd app-invoify-craby2006
 bun install --frozen-lockfile
+bun run build:pdf-css
+bun run typecheck
+bun run test:unit
 acdev check --platform linux
 acdev build
 acdev install
 ```
 
-在 Dopame OS 应用列表打开 Invoify。开发预览使用 `acdev dev`；它不会代替正式 Dopame OS 验收。首次安装后的应用使用无需网络；源码安装依赖需要联网。
+### 方式 B：离线 Dopame OS 直接安装预构建 `.acde` 目录
 
-验证命令：
+若目标 Dopame OS 环境已分发预构建的 `.acde` 包目录，可直接执行本地安装（如需清理重装可先执行卸载）：
 
 ```sh
-bun run typecheck
-bun run test:unit
-acdev test --workers 1
-bun run test:relaunch
+acdev uninstall invoify-dopame   # 仅清理重装时需要
+acdev install <package-dir>      # 例如 acdev install /home/tester/invoify-final-acde
 ```
 
-## 核心功能怎么验
+安装完成后，在 Dopame OS 应用菜单打开 **Invoify**。开发阶段可在源码目录运行 `acdev dev`，正式验收以 `acdev build` 打包并 `acdev install` 安装至活体 Dopame OS 为准。
 
-1. **填写信息、金额自动合计。** 在 `From & To` 填写双方名称、地址、邮编、城市、国家、邮箱和电话；在 `Invoice Details` 填编号与日期；在 `Line Items` 填条目名称、数量 `2`、单价 `19.99`。预览与 Summary 合计应为 `39.98`。在 Payment Info 填付款信息和付款条款，确保各步骤没有未填必填项。中文可直接输入。
-2. **实时预览。** 修改名称、数量或单价，稍候约 400ms，右侧发票应对应更新；小窗口通过 Preview 打开预览。切换模板、字体、强调色或密度后检查实际预览。
-3. **生成并下载 PDF。** 点击 `Generate PDF`，应显示生成页面图片以及 Download/Save 控件。点 `Download`，到 Downloads 找到含发票编号的新 `.pdf` 文件，用独立 PDF 阅读器打开，核对双方资料、条目和金额。页面图片是实际写入 PDF 的内容。输入有误时先修正字段错误，不能将错误提示视为成功。
-4. **保存、重开载入和 JSON 导出。** 点击生成结果的 `Save`；通过右上 `More actions` → `Load Invoice` 检查列表。切换主题，完全退出应用，再打开；主题及列表应仍在。选 `Load` 恢复数据并修改，再生成、下载、保存。通过 `More actions` → `Export Invoice` → `JSON` 导出，核对其中 sender、receiver、details、items、金额、图片和签名数据；可在 Load Invoice 对话框导入 JSON。连续完成两遍，第二遍使用第一遍保存的发票。
+---
 
-## 新功能
+## 2. 应用使用说明
 
-未申报独立新增业务功能加分。草稿、地址簿、外观设置、模板和 JSON 导入均来自上游，不作为本次新增功能。
+- **分步表单与金额计算**：支持 `From & To`（含自定义字段）、`Invoice Details`（编号、日期选择器、币种、模板选择、Logo 上传）、`Line Items`（中英文条目、数量、单价及实时小计）、`Payment Info` 与 `Summary`（Discount、Tax、Shipping 开关与金额/百分比切换，实时重算 Subtotal 与 Total）。
+- **实时预览与 13 套模板**：编辑表单时支持切换 13 套模板、主题（浅色/深色）、强调色、字体与排版密度，以及发件人/收件人地址簿。在默认窗口宽度（`1200×800`，`< 1280px`）下，通过底部固定栏的 `Preview` 抽屉打开实时预览与最终 PDF 视图；在 `>= 1280px` 宽屏或最大化窗口下，右侧常驻 `LivePreview` 面板实时同步。
+- **PDF 生成与下载**：点击 `Generate PDF` 调用后端随包 Chromium 渲染真实 A4 矢量 PDF，并在预览视图展示分页 PNG 预览图；点击 `Download` 通过 `acde:fs` 将唯一命名 `.pdf` 文件写入 `Downloads`；点击 `Back to Live Preview` 或修改表单可返回实时预览。
+- **保存、载入与导出/导入**：点击 `Save` 持久化当前发票（保留 Logo 与电子签名）。在默认窗口宽度（`< 1280px`）下，`Load Invoice`、`Export Invoice`、`New Invoice` 与 `Reset Form` 位于表单下方的 `ACTIONS` 列表；在 `>= 1280px` 宽屏窗口下上述操作收敛于预览栏右上角 `More actions` 菜单。通过 `Load Invoice` 可载入、删除或导入 JSON；通过 `Export Invoice` 支持导出 JSON、CSV 与 XML 至 `Downloads`。
 
-## 总管
+---
 
-**总管能操作：** 保留有名称和角色的表单字段、分步导航、生成/下载/保存按钮和保存列表；补齐复合按钮 ref 转发与错误状态区，修复弹窗语义嵌套。Steward 在官方桌面中的自然语言操作仍待正式验收。
+## 3. 与上游架构差异
 
-**总管能调用：** 在 `acde.config.jsonc` 声明并通过 `acde:actions` 注册以下功能，复用同一校验、计算、存储与导出逻辑：
+- **源码组织**：`upstream/` 保持为不可变溯源快照；迁移后的活跃 Next.js `15.3.8` 应用位于仓库根目录（`app/`、`components/`、`contexts/`、`hooks/`、`i18n/`、`lib/`、`public/`、`services/`、`src/platform/`）。
+- **Next.js Standalone 与 AF_UNIX 服务**：`next.config.js` 配置 `output: "standalone"` 与 `images: { unoptimized: true }`（移除 `sharp` 原生依赖）；`acde.config.jsonc` 设置 `"framework": "next"`，由 `acdev build` 自动装配 `.next/standalone/server.js`，后端仅监听 `$ACDE_APP_SOCKETS/3000.sock`（`AF_UNIX`，无对外 TCP 端口）。
+- **彻底离线纯净化**：`lib/fonts.ts` 使用随包 `@fontsource/*` 样式表替代 `next/font/google`；移除 `@vercel/analytics`、BuyMeACoffee 外部脚本及仅用于公网 SEO 的 `opengraph-image` / `robots` / `sitemap` / `manifest`；`hooks/useCurrencies.tsx` 仅读取本地 `public/assets/data/currencies.json`。
+- **移除 SMTP 与客户端桥接**：移除 `nodemailer` SMTP 发信功能；文件下载与总管动作通过 `src/platform/files.ts`、`src/platform/actions.ts` 经 `typeof window !== "undefined"` 隔离后动态导入 `acde:fs` 与 `acde:actions`。
 
-| Action | 参数与结果 |
-|---|---|
-| `list_invoices` | 无参数；返回编号、发件人、币种与金额 |
-| `save_invoice` | 完整 `invoice`；计算、校验并保存；已有编号必须显式 `overwrite: true` |
-| `load_invoice` | `invoiceId`；载入编辑器并返回完整数据，会替换当前草稿 |
-| `export_invoice_pdf` | `invoiceId`；生成 PDF，返回 `root: downloads` 与相对路径 |
-| `export_invoice_json` | `invoiceId`；导出完整 JSON，返回下载根和路径 |
+---
 
-参数均按不可信输入校验；找不到发票、重复编号、非法输入、容量不足或导出失败时返回结构化错误。保存与载入标记为会改动数据，正式桌面审批由系统负责。本地 `acdev action` 不代表已验证总管的审批或自然语言调用。
+## 4. Chromium / Puppeteer 打包机制
 
-## AI 工具
+- **随包分发**：`@sparticuz/chromium@138.0.2` 与 `puppeteer-core@24.9.0` 通过 `serverExternalPackages` 与 `outputFileTracingIncludes` 随包打入 `.acde/backend/node_modules/@sparticuz/chromium/bin/`（包含 `chromium.br`、`al2023.tar.br`、`swiftshader.tar.br`、`fonts.tar.br`）。
+- **按需首次解压**：`services/invoice/server/browser.ts` 通过 `__non_webpack_require__.resolve("@sparticuz/chromium/package.json")` 与 `process.argv[1]` 入口脚本锚点进行运行时定位（不依赖 `process.cwd()`，无构建机路径内联），首次生成 PDF 时将压缩包解压至 `$ACDE_APP_DATA/.cache/chromium/138.0.2` 并写入 `.ready` 原子标记。
+- **Dopame `bwrap` 动态库与 ELF `PT_INTERP` 自适应**：
+  - 由于 Dopame OS 沙箱内 `/lib64` 缺失，随包 `chromium` 默认 `PT_INTERP`（`/lib64/ld-linux-x86-64.so.2`）会触发 `ENOENT`。`services/invoice/server/elfInterp.ts` 在运行时通过 `/proc/self/maps`（及 `process.execPath` 回退）动态解析当前沙箱真实 `ld-linux-x86-64.so.2`（无硬编码 `/nix/store/<hash>`），并在 ELF64 `PT_LOAD` 页尾间隙重定位改写 `PT_INTERP`。
+  - 启动子进程时注入 `LD_LIBRARY_PATH=${al2023Dir}/lib:${cacheDir}:/run/current-system/sw/share/nix-ld/lib`，并显式移除 `HTTP_PROXY`、`http_proxy`、`HTTPS_PROXY`、`https_proxy`、`ALL_PROXY`、`all_proxy`、`NODE_USE_ENV_PROXY` 与 `FONTCONFIG_PATH`，同时传入 `--no-proxy-server`。
+- **进程与内存生命周期**：严格按需懒启动（无挂载预热）；单飞互斥队列 `services/invoice/server/pdfPage.ts` 串行复用页面；**90 秒闲置自动关闭**回收约 350–400 MiB 内存；全局注册一次 `SIGTERM` / `SIGINT` / `beforeExit` 钩子，关闭超时 1,500 ms 后对 `browser.process()?.pid` 发送 `SIGKILL` 兜底，保证零孤儿或僵尸进程残留。
 
-仅使用 **OpenAI Codex** 进行调查、迁移、测试与文档整理。未调用其他 Agent、模型或付费 API；实际额外费用 **0 元**。
+---
 
-## 验证状态与已知限制
+## 5. PDF 生成行为
 
-- PDF 为栅格图像文档，文字不可选择或检索；长发票自动分页，可能在跨页条目处断开，没有重复表头。最多 200 个条目，渲染高度上限 18,000 CSS px；超限时明确拒绝导出。
-- 本迁移未提供 SMTP 发信、内置打印、浏览器新标签 PDF 查看、CSV/XML 导出。上游依赖语音识别的语音输入不属于已验证能力。
-- 本地存储约 5 MiB 配额，多张大图片发票可能耗尽容量；删除应用数据会丢失发票与设置，请定期导出 JSON。中文与实际测试的 Unicode 已验证，未声称任意文字、emoji 或所有书写系统均已验证。
+- **真实矢量 PDF**：`POST /api/invoice/generate?locale=...` 先以 `InvoiceSchema` 与 `normalizeInvoice`（`src/platform/amounts.ts`）统一校验并重算条目小计、折扣、税费、运费与总金额，随后在 `page.pdf({ format: "a4", printBackground: true, margin: { top: "0", right: "0", bottom: "0", left: "0" } })` 中输出标准 `%PDF-1.4` 矢量文档，文本可选择与程序化提取（PyMuPDF 可完整提取）。
+- **字体与资源内嵌**：`scripts/build-pdf-css.mjs` 将 `@fontsource/noto-sans-sc`（简体中文 `400` / `700` `.woff2`）与签名手写字体、正文 `Outfit` 一并内联至 `lib/pdfStyles.generated.ts`，等待 `document.fonts.ready` 与所有 `<img>` 解码后生成 PDF，完整保留 Logo 与电子签名。
+- **分页预览缓存**：同一轮渲染按 A4 视口（`794×1123 px`，上限 10 页）截屏生成 PNG 预览数组，与 PDF 字节共同存入 16 MiB LRU 缓存（`services/invoice/server/pdfCache.ts`），前端通过响应头 `X-Pdf-Preview-Key` 拉取 `GET /api/invoice/preview?key=...` 展示预览。
+
+---
+
+## 6. 数据持久化
+
+- **向后兼容的本地存储**：`lib/secureStore.ts` 使用 Dopame 应用隔离分区的明文 `localStorage`（**无应用层加密**），无缝保留 `savedInvoices`、`invoify:invoiceDraft`、`theme`、`senders` 与 `clients`。
+- **后端文件镜像**：新增 `/api/storage/invoices` 读写 `$ACDE_APP_DATA/saved-invoices.json`。在保存或删除发票时异步镜像至后端文件；当 `localStorage.getItem("savedInvoices") === null` 时自动从后端文件回填一次。
+- **安全下载**：所有导出（PDF、JSON、CSV、XML）通过 `acde:fs` 写入 `downloads` 根目录，使用带时间戳与随机后缀的唯一文件名，不覆盖已有文件。
+
+---
+
+## 7. 总管 Actions
+
+`acde.config.jsonc` 声明并在 `src/platform/actions.ts` 注册以下 5 项总管 Actions（均在 `outputSchema` 与 `annotations` 中声明约束）：
+
+| Action | 入参要点 | 出参要点 | 风险标注与特性 |
+|---|---|---|---|
+| `list_invoices` | `{}`（无参数） | `{ invoices: [{ invoiceId, sender, total, currency }] }` | `readOnly: true, destructive: false, toolRisk: "readOnly"` |
+| `save_invoice` | `{ invoice: { sender, receiver, details }, overwrite?: boolean }`（省略派生字段时自动重算） | `{ invoiceId, total, currency }` | `readOnly: false, destructive: true, toolRisk: "destructive"`；已有编号需 `overwrite: true` |
+| `load_invoice` | `{ invoiceId }` | `{ invoiceId, invoice }` | `readOnly: false, destructive: true, toolRisk: "destructive"`；载入编辑器并同步 LivePreview |
+| `export_invoice_pdf` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false, toolRisk: "risky", longRunning: true`；支持 `call.signal` 与 `call.progress` |
+| `export_invoice_json` | `{ invoiceId }` | `{ root: "downloads", path }` | `readOnly: false, destructive: false, toolRisk: "risky"` |
+
+---
+
+## 8. 已知限制
+
+- **无邮件发送**：已移除 SMTP（`nodemailer`）发信能力，点击发信仅提示不可用。
+- **XLSX 导出禁用**：受限于离线纯净化与依赖精简，`InvoiceExportModal` 仅提供 JSON、CSV 与 XML 导出，不提供 XLSX 导出。
+- **首次冷解压与软件渲染延迟**：首次触发 PDF 生成需解压 `@sparticuz/chromium`（约 `202 MiB`）并在无 GPU 的 VM 内进行软件渲染，冷启动耗时显著高于温态复用。
+- **存储配额**：`localStorage` 受约 `5 MiB` 配额限制，含多张大体积 base64 Logo 的发票列表可能接近配额，建议定期通过 JSON 导出备份。
+- **语音输入与自然语言总管测试**：依赖浏览器在线语音识别的语音输入在离线环境不可用；在桌面内通过 Steward 进行自然语言多轮调度需宿主/系统已配置可用的 LLM 模型。
